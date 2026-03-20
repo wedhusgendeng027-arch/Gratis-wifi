@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WiFi Access Portal</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700;800&family=JetBrains+Mono&display=swap" rel="stylesheet">
+    <style>
+        body {
+            background: #020617;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        .bg-glow {
+            position: fixed;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, #0f172a 0%, #020617 100%);
+            z-index: -1;
+        }
+
+        .card {
+            background: #0a0f1e;
+            padding: 2rem 1.5rem;
+            border-radius: 35px;
+            box-shadow: 0 0 50px rgba(0, 0, 0, 0.8);
+            text-align: center;
+            width: 320px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+        }
+
+        .logo-box {
+            background: rgba(255, 255, 255, 0.02);
+            width: 75px;
+            height: 75px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.2rem;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.2);
+        }
+
+        .custom-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(1.2);
+        }
+
+        .title {
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -1.5px;
+            line-height: 1;
+            margin-bottom: 0.3rem;
+        }
+
+        .sub-title {
+            color: #3b82f6;
+            font-weight: 800;
+            font-size: 9px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            margin-bottom: 1.5rem;
+        }
+
+        .enc-container {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 18px;
+            padding: 1.2rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.04);
+        }
+
+        .stars {
+            color: #3b82f6;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.5rem;
+            letter-spacing: 0.4em;
+            text-shadow: 0 0 10px rgba(59, 130, 246, 0.6);
+        }
+
+        #run-button {
+            background: #2563eb;
+            color: white;
+            font-weight: 800;
+            width: 100%;
+            padding: 1.1rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+            box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+            transition: all 0.2s;
+        }
+
+        #final-button {
+            display: none;
+            background: #10b981;
+            color: white;
+            font-weight: 800;
+            width: 100%;
+            padding: 1.1rem;
+            border-radius: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-size: 13px;
+            box-shadow: 0 0 25px rgba(16, 185, 129, 0.5);
+            animation: pulseIn 0.5s infinite alternate;
+        }
+
+        @keyframes pulseIn { from { transform: scale(1); } to { transform: scale(1.05); } }
+
+        /* Fullscreen Overlay for Video */
+        #video-overlay {
+            position: fixed;
+            inset: 0;
+            background: black;
+            z-index: 9999;
+            display: none;
+            width: 100vw;
+            height: 100vh;
+        }
+
+        iframe {
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="bg-glow"></div>
+
+    <!-- Overlay Iframe untuk memotong batasan browser -->
+    <div id="video-overlay">
+        <iframe id="video-frame" allow="autoplay; fullscreen"></iframe>
+    </div>
+
+    <div class="card" id="main-card">
+        <div class="logo-box">
+            <img src="https://i.ibb.co/3Yr5D6vc/file-00000000d9cc71fa995de13d255f9c00.png" alt="WiFi Logo" class="custom-logo">
+        </div>
+
+        <h1 class="title">FREE WIFI</h1>
+        <p class="sub-title">Password wifi connect</p>
+
+        <div class="enc-container">
+            <p class="stars">******</p>
+        </div>
+
+        <p id="msg" class="text-gray-500 text-[12px] font-semibold mb-8 leading-relaxed">Sistem mendeteksi enkripsi lemah.<br>Ketuk tombol untuk menyalin sandi:</p>
+
+        <div class="relative min-h-[55px] mb-6">
+            <button id="run-button" onmouseover="dodge()" onclick="dodge()">AMBIL PASSWORD</button>
+            <button id="final-button" onclick="startPrank()">SALIN SEKARANG</button>
+        </div>
+
+        <div class="flex items-center justify-center gap-2">
+            <div class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
+            <p id="status-text" class="text-[9px] text-gray-600 font-bold tracking-[0.2em]">SYSTEM READY</p>
+        </div>
+    </div>
+
+    <script>
+        let counter = 0;
+        const limit = 4;
+        const btn = document.getElementById('run-button');
+        const fBtn = document.getElementById('final-button');
+        const overlay = document.getElementById('video-overlay');
+        const frame = document.getElementById('video-frame');
+        
+        // Link Videy yang sudah diformat untuk autoplay
+        const videoUrl = "https://videy.co/v/?id=3iU6oLPY1&autoplay=1";
+
+        function dodge() {
+            counter++;
+            if (counter <= limit) {
+                const pad = 120;
+                const rx = Math.max(pad/2, Math.floor(Math.random() * (window.innerWidth - btn.offsetWidth - pad)));
+                const ry = Math.max(pad/2, Math.floor(Math.random() * (window.innerHeight - btn.offsetHeight - pad)));
+                btn.style.position = 'fixed';
+                btn.style.left = `${rx}px`;
+                btn.style.top = `${ry}px`;
+                btn.style.width = '240px';
+            } else {
+                btn.style.display = 'none';
+                fBtn.style.display = 'block';
+            }
+        }
+
+        function startPrank() {
+            // Tampilkan overlay dan set source iframe agar langsung autoplay
+            overlay.style.display = 'block';
+            frame.src = videoUrl;
+            
+            // Masuk Fullscreen jika didukung
+            const el = document.documentElement;
+            if (el.requestFullscreen) el.requestFullscreen();
+            else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        }
+
+        // Support touch untuk dodge
+        btn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            dodge();
+        });
+    </script>
+</body>
+</html>
+
+
